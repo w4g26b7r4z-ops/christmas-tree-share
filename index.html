@@ -6,11 +6,32 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex,nofollow">
   <title>Grand Luxury Christmas Tree · 分享制作台</title>
+  <script>
+    const shareParams = new URLSearchParams(location.search);
+    if (shareParams.has('tree') || shareParams.has('revision') || location.hash.startsWith('#key=')) {
+      document.documentElement.classList.add('is-viewer');
+    }
+  </script>
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./studio.mjs"></script>
 </head>
 <body>
   <iframe title="Grand Luxury Christmas Tree" id="scene" allow="camera 'self'; autoplay 'self'; fullscreen 'self'"></iframe>
+  <main id="intro" aria-labelledby="intro-title">
+    <div class="intro-card">
+      <h1 id="intro-title">Merry Christmas</h1>
+      <div class="gift" aria-hidden="true">
+        <div class="gift-light"></div>
+        <div class="gift-box"></div>
+        <div class="gift-top">
+          <div class="gift-bow"></div>
+          <div class="gift-lid"></div>
+        </div>
+      </div>
+      <button id="unwrap" type="button" disabled>打开圣诞礼物</button>
+      <p id="intro-status" role="status">正在准备礼物…</p>
+    </div>
+  </main>
   <button id="open" class="launch" hidden>分享设置</button>
   <section id="studio" class="panel" aria-labelledby="heading">
     <button id="close" type="button" class="dismiss" aria-label="收起面板" hidden>×</button>

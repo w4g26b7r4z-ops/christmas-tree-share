@@ -1,10 +1,11 @@
 import { readShare, uploadDraft } from './share-data.mjs';
 import { sceneDocument } from './scene.mjs';
 
-const elements = Object.fromEntries(['scene', 'open', 'studio', 'close', 'heading',
-  'instructions', 'status', 'publish', 'access', 'result', 'copy'].map(id => [id, document.getElementById(id)]));
+const elements = Object.fromEntries(['scene', 'open', 'studio', 'close',
+  'status', 'publish', 'access', 'result', 'copy', 'intro', 'unwrap',
+  'intro-status'].map(id => [id, document.getElementById(id)]));
 const parts = new URLSearchParams(location.search);
-const viewer = parts.has('tree') || parts.has('revision') || location.hash.startsWith('#key=');
+const viewer = document.documentElement.classList.contains('is-viewer');
 const channel = viewer ? null : new BroadcastChannel('ChristmasTreePublish');
 let publisherReady = false;
 let publishing = false;
@@ -14,9 +15,21 @@ let ready = false;
 let timer;
 
 window.getTreeSnapshot = () => snapshot;
+function showLoadError(message) {
+  if (!viewer) {
+    elements.status.textContent = message;
+    return;
+  }
+  elements['intro-status'].textContent = message;
+  elements['intro-status'].hidden = false;
+  elements.unwrap.textContent = '重新加载';
+  elements.unwrap.disabled = false;
+  elements.unwrap.onclick = () => location.reload();
+}
+
 window.treeFailed = () => {
   clearTimeout(timer);
-  elements.status.textContent = '无法启动 3D 场景。请确认浏览器已启用 WebGL，再刷新页面。';
+  showLoadError('无法启动 3D 场景。请确认浏览器已启用 WebGL，再重新加载。');
 };
 window.treeReady = () => {
   ready = true;
@@ -24,6 +37,10 @@ window.treeReady = () => {
   if (viewer) {
     snapshot = null;
     elements.studio.hidden = true;
+    elements['intro-status'].hidden = true;
+    elements.unwrap.textContent = '打开圣诞礼物';
+    elements.unwrap.onclick = revealTree;
+    elements.unwrap.disabled = false;
     return;
   }
   elements.status.textContent = '照片和音乐会在这台设备保留为草稿。分享时会保存到网上。';
@@ -31,14 +48,39 @@ window.treeReady = () => {
   elements.publish.disabled = false;
 };
 
+function revealTree() {
+  elements.unwrap.disabled = true;
+  elements.scene.contentWindow.toggleMusicPlay();
+  function finishReveal() {
+    elements.intro.hidden = true;
+    elements.scene.inert = false;
+    elements.scene.removeAttribute('aria-hidden');
+    elements.scene.focus();
+  }
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finishReveal();
+    return;
+  }
+  const onRevealEnd = event => {
+    if (event.target !== elements.intro || event.animationName !== 'intro-out') return;
+    elements.intro.removeEventListener('animationend', onRevealEnd);
+    elements.intro.removeEventListener('animationcancel', onRevealEnd);
+    finishReveal();
+  };
+  elements.intro.addEventListener('animationend', onRevealEnd);
+  elements.intro.addEventListener('animationcancel', onRevealEnd);
+  elements.intro.classList.add('unwrapping');
+}
+
 function togglePanel(visible) {
   elements.studio.hidden = !visible;
   elements.open.hidden = visible;
 }
 
 if (viewer) {
-  elements.heading.textContent = '正在打开圣诞树';
-  elements.instructions.hidden = true;
+  elements.scene.inert = true;
+  elements.scene.setAttribute('aria-hidden', 'true');
 } else {
   elements.publish.hidden = false;
   elements.access.hidden = false;
@@ -119,5 +161,5 @@ try {
     if (!ready) window.treeFailed();
   }, 30000);
 } catch (err) {
-  elements.status.textContent = err.message;
+  showLoadError(err.message);
 }
