@@ -47,8 +47,13 @@ window.treeReady = () => {
 function revealTree() {
   elements.unwrap.disabled = true;
   if (viewer) elements.scene.contentWindow.toggleMusicPlay();
+  const intro = elements.intro;
+  const fallback = setTimeout(finishReveal, 1650);
   function finishReveal() {
-    elements.intro.hidden = true;
+    clearTimeout(fallback);
+    intro.removeEventListener('animationend', onRevealEnd);
+    intro.removeEventListener('animationcancel', onRevealEnd);
+    intro.hidden = true;
     document.body.classList.remove('opening');
     elements.scene.inert = false;
     elements.scene.removeAttribute('aria-hidden');
@@ -56,14 +61,11 @@ function revealTree() {
   }
 
   const onRevealEnd = event => {
-    if (event.target !== elements.intro || event.animationName !== 'intro-out') return;
-    elements.intro.removeEventListener('animationend', onRevealEnd);
-    elements.intro.removeEventListener('animationcancel', onRevealEnd);
-    finishReveal();
+    if (event.target === intro && event.animationName === 'intro-out') finishReveal();
   };
-  elements.intro.addEventListener('animationend', onRevealEnd);
-  elements.intro.addEventListener('animationcancel', onRevealEnd);
-  elements.intro.classList.add('unwrapping');
+  intro.addEventListener('animationend', onRevealEnd);
+  intro.addEventListener('animationcancel', onRevealEnd);
+  intro.classList.add('unwrapping');
 }
 
 function togglePanel(visible) {
