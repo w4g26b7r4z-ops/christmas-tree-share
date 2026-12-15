@@ -88,6 +88,16 @@ export function adaptScene(html, viewer) {
       return { version: 1, ...readSceneSettings(), text: readTitle(), music: audio || null, photos: results };
     }
     let cameraRequested = false;
+    let currentPhoto = 0;
+    window.focusNextSharedPhoto = () => {
+      const photos = particleSystem.filter(particle => particle.type === 'PHOTO');
+      if (!photos.length) return;
+      const target = photos[currentPhoto % photos.length];
+      currentPhoto += 1;
+      STATE.focusType = 0;
+      setMode('FOCUS');
+      STATE.focusTarget = target.mesh;
+    };
     window.enableShareCamera = async () => {
       if (cameraRequested) {
         await startCamera();
@@ -159,7 +169,7 @@ export function adaptScene(html, viewer) {
       <nav class="share-actions" aria-label="圣诞树控件">
         <button class="elegant-btn" onclick="setMode('TREE')">聚合</button>
         <button class="elegant-btn" onclick="setMode('SCATTER')">散开</button>
-        <button class="elegant-btn" onclick="triggerPhotoGrab()">看照片</button>
+        <button class="elegant-btn" onclick="focusNextSharedPhoto()">看照片</button>
         <button class="elegant-btn" onclick="enableShareCamera()">开启手势</button>
         <button class="elegant-btn" id="share-music" hidden onclick="toggleMusicPlay()">播放音乐</button>
       </nav><script type="module">import`);
