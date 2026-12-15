@@ -12,7 +12,8 @@ export function createLightShow({ doc, THREE, group, camera, particles, height, 
   canvas.id = 'stardust';
   doc.body.append(canvas);
   const ctx = canvas.getContext('2d');
-  const lines = [...doc.querySelectorAll('.title-line')];
+  const title = doc.getElementById('title-container');
+  let lines, animatedLines, scrollRange;
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w, h, focal, unit, fit, start, done, star, watchdog;
   let idle = true, orbitAngle = 0;
@@ -85,14 +86,36 @@ export function createLightShow({ doc, THREE, group, camera, particles, height, 
   }
   resize();
   win.addEventListener('resize', resize);
-  const title = lines[0].parentElement;
   function fitGreeting() {
+    lines = Array.from(title.children);
+    animatedLines = lines.filter(line => line.textContent.trim());
     const side = w >= 800 && w/h >= 1.2;
-    const available = side ? h*.68 : project(0, height/2+3.4, 0)[1] - title.offsetTop - 8;
-    title.style.transformOrigin = 'top left';
-    title.style.scale = String(Math.min(1, Math.max(32,available) / Math.max(1,title.offsetHeight)));
+    title.classList.toggle('letter', side && lines.length>2 && lines[0].textContent.trim()!=='' && !lines[1].textContent.trim());
+    const available = side ? h*.68 : project(0, height/2+3.4, 0)[1] - title.offsetTop - 6;
+    title.style.maxHeight = Math.max(48, Math.floor(available))+'px';
+    // Measure actual wrapping, including webfonts and CJK. Long letters stay scrollable.
+    let high = Math.round(Number(title.dataset.size)*(win.IS_MOBILE ? .34 : .48));
+    let low = Math.min(16, high);
+    const fits = size => {
+      title.style.fontSize = size+'px';
+      return title.scrollHeight <= title.clientHeight+1 && title.scrollWidth <= title.clientWidth+1;
+    };
+    if (!fits(high)) {
+      while (low < high) {
+        const mid = Math.ceil((low+high)/2);
+        if (fits(mid)) low = mid;
+        else high = mid-1;
+      }
+      title.style.fontSize = low+'px';
+    }
+    scrollRange = title.scrollHeight-title.clientHeight;
+    title.classList.toggle('scrollable', scrollRange>1);
+    title.tabIndex = scrollRange>1 ? 0 : -1;
+    if (scrollRange>1 && !idle && !done) title.scrollTop = scrollRange;
   }
-  new win.ResizeObserver(fitGreeting).observe(title);
+  fitGreeting();
+  doc.fonts.ready.then(fitGreeting);
+  doc.fonts.addEventListener('loadingdone', fitGreeting);
   win.addEventListener('resize', fitGreeting);
 
   function clearStage() {
@@ -100,6 +123,7 @@ export function createLightShow({ doc, THREE, group, camera, particles, height, 
     canvas.hidden = false;
     canvas.style.opacity = 1;
     group.visible = false;
+    title.scrollTop = 0;
     lines.forEach(line => line.style.opacity = 0);
   }
   clearStage();
@@ -126,6 +150,7 @@ export function createLightShow({ doc, THREE, group, camera, particles, height, 
       star.scale.setScalar(1);
     }
     group.visible = true;
+    title.scrollTop = 0;
     canvas.hidden = true;
     doc.body.classList.remove('lighting');
     for (const line of lines) {
@@ -155,14 +180,20 @@ export function createLightShow({ doc, THREE, group, camera, particles, height, 
       star.visible = t > 8.54;
       star.scale.setScalar(smooth((t - 8.54) / .92));
     }
-    for (const [i, line] of lines.entries()) {
-      const a = clamp((t - 5.55 - (lines[0].textContent.trim() ? i * 1.48 : 0)) / 1.97);
+    // Keep the original two-line timing and fit longer greetings before the star settles.
+    const count = animatedLines.length;
+    const startText = count > 3 ? 4.85 : 5.55;
+    const duration = Math.min(1.97, 6 / Math.max(1,count));
+    const step = count <= 2 ? 1.48 : (9.6-startText-duration)/(count-1);
+    for (const [i, line] of animatedLines.entries()) {
+      const a = clamp((t-startText-i*step)/duration);
       const x = a * 122 - 20;
       const mask = 'linear-gradient(90deg, black ' + x + '%, transparent ' + (x+20) + '%)';
       line.style.opacity = clamp(a*6);
       line.style.webkitMaskImage = mask;
       line.style.maskImage = mask;
     }
+    if (scrollRange>1) title.scrollTop = scrollRange*smooth((t-startText)/(9.6-startText))*(1-smooth((t-9.7)/.8));
   }
 
   function backdrop(t) {
@@ -318,5 +349,5 @@ export function createLightShow({ doc, THREE, group, camera, particles, height, 
     }
     canvas.style.opacity = 1-smooth((t-9.1)/1.4);
   }
-  return { draw, play, finish };
+  return { draw, play, finish, fitGreeting };
 }

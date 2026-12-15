@@ -1,6 +1,6 @@
 import { readShare, uploadDraft } from './share-data.mjs';
-import { sceneDocument } from './scene.mjs?v=snow2';
-import { createLightShow } from './opening.mjs?v=snow2';
+import { sceneDocument } from './scene.mjs?v=wish1';
+import { createLightShow } from './opening.mjs?v=wish1';
 window.createLightShow = createLightShow;
 
 const elements = Object.fromEntries(['scene', 'open', 'studio', 'close',

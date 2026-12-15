@@ -96,6 +96,7 @@ html:has(#studio:not([hidden])):not(.is-viewer) #replay { display: none; }
 @media (prefers-reduced-motion: reduce) { #intro::before { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { #intro.playing .intro-card { display: none; } }
 @media (max-width: 760px), (pointer: coarse) {
+  .editing-mobile #replay, .editing-mobile #open { display: none; }
   .panel, .launch { bottom: calc(70px + env(safe-area-inset-bottom)); }
   .panel { max-height: calc(100dvh - 96px); overflow: auto; }
 }
