@@ -16,10 +16,6 @@ let timer;
 
 window.getTreeSnapshot = () => snapshot;
 function showLoadError(message) {
-  if (!viewer) {
-    elements.status.textContent = message;
-    return;
-  }
   elements['intro-status'].textContent = message;
   elements['intro-status'].hidden = false;
   elements.unwrap.textContent = '重新加载';
@@ -34,13 +30,13 @@ window.treeFailed = () => {
 window.treeReady = () => {
   ready = true;
   clearTimeout(timer);
+  elements['intro-status'].hidden = true;
+  elements.unwrap.textContent = '打开圣诞礼物';
+  elements.unwrap.onclick = revealTree;
+  elements.unwrap.disabled = false;
   if (viewer) {
     snapshot = null;
     elements.studio.hidden = true;
-    elements['intro-status'].hidden = true;
-    elements.unwrap.textContent = '打开圣诞礼物';
-    elements.unwrap.onclick = revealTree;
-    elements.unwrap.disabled = false;
     return;
   }
   elements.status.textContent = '照片和音乐会在这台设备保留为草稿。分享时会保存到网上。';
@@ -50,18 +46,15 @@ window.treeReady = () => {
 
 function revealTree() {
   elements.unwrap.disabled = true;
-  elements.scene.contentWindow.toggleMusicPlay();
+  if (viewer) elements.scene.contentWindow.toggleMusicPlay();
   function finishReveal() {
     elements.intro.hidden = true;
+    document.body.classList.remove('opening');
     elements.scene.inert = false;
     elements.scene.removeAttribute('aria-hidden');
     elements.scene.focus();
   }
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    finishReveal();
-    return;
-  }
   const onRevealEnd = event => {
     if (event.target !== elements.intro || event.animationName !== 'intro-out') return;
     elements.intro.removeEventListener('animationend', onRevealEnd);
@@ -78,10 +71,7 @@ function togglePanel(visible) {
   elements.open.hidden = visible;
 }
 
-if (viewer) {
-  elements.scene.inert = true;
-  elements.scene.setAttribute('aria-hidden', 'true');
-} else {
+if (!viewer) {
   elements.publish.hidden = false;
   elements.access.hidden = false;
   elements.open.onclick = () => togglePanel(true);

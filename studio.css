@@ -35,8 +35,8 @@ body.publisher .panel { position: relative; inset: auto; margin: 12vh auto 0; }
 label[for="token"] { display: block; margin-top: 12px; }
 input[type=password] { box-sizing: border-box; width: 100%; padding: 9px; margin: 6px 0 12px; font: inherit; }
 
-#intro, .is-viewer #studio { display: none; }
-.is-viewer #intro:not([hidden]) {
+#intro[hidden], .is-viewer #studio, .opening #studio { display: none; }
+#intro:not([hidden]) {
   position: fixed;
   inset: 0;
   z-index: 2;
@@ -88,6 +88,7 @@ input[type=password] { box-sizing: border-box; width: 100%; padding: 9px; margin
   aspect-ratio: 1.12;
   margin: 44px 0 17px;
   filter: drop-shadow(0 22px 26px #050805b3);
+  animation: gift-arrival 850ms cubic-bezier(.19,.72,.26,1) both;
 }
 .gift-light {
   position: absolute;
@@ -147,10 +148,14 @@ input[type=password] { box-sizing: border-box; width: 100%; padding: 9px; margin
 }
 #unwrap:focus-visible { outline: 2px solid #fff6e4; outline-offset: 4px; }
 #intro-status { min-height: 1.4em; max-width: 30ch; margin: 0; color: #f7e3b8; font-size: .85rem; }
-.is-viewer #intro.unwrapping { pointer-events: none; animation: intro-out 950ms ease-in forwards; }
-.unwrapping .gift-top { animation: intro-lid 720ms cubic-bezier(.21,.65,.31,1) forwards; }
-.unwrapping .gift-light { animation: intro-glow 720ms ease-out forwards; }
+#intro.unwrapping { pointer-events: none; animation: intro-out 1450ms ease-in forwards; }
+.unwrapping .gift-top { animation: intro-lid 950ms cubic-bezier(.21,.65,.31,1) forwards; }
+.unwrapping .gift-light { animation: intro-glow 1120ms ease-out forwards; }
 
+@keyframes gift-arrival {
+  from { opacity: 0; transform: translateY(30px) scale(.88); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes intro-snow {
   to { background-position: 22px 191px; }
 }
@@ -162,12 +167,13 @@ input[type=password] { box-sizing: border-box; width: 100%; padding: 9px; margin
   to { transform: scale(1.8); opacity: 0; }
 }
 @keyframes intro-out {
-  52% { opacity: 1; }
+  61% { opacity: 1; }
   to { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #intro::before, #intro::after, .is-viewer #intro.unwrapping,
+  #intro::before, #intro::after, .gift,
   .unwrapping .gift-top, .unwrapping .gift-light { animation: none; }
+  #intro.unwrapping { animation-duration: 520ms; }
 }
 @media (max-width: 760px), (pointer: coarse) {
   .panel, .launch { bottom: calc(70px + env(safe-area-inset-bottom)); }
