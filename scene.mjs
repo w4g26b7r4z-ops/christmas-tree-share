@@ -22,6 +22,9 @@ export function adaptScene(html, viewer) {
   if (viewer) {
     html = inject(html, "document.body.classList.add('exported-mode');",
       "document.body.classList.add('share-viewer');");
+    html = inject(html,
+      'setTimeout(() => applyTextConfig(EXPORTED_DATA.text.fontKey, EXPORTED_DATA.text.line1, EXPORTED_DATA.text.line2, EXPORTED_DATA.text.size, EXPORTED_DATA.text.color), 100);',
+      'applyTextConfig(EXPORTED_DATA.text.fontKey, EXPORTED_DATA.text.line1, EXPORTED_DATA.text.line2, EXPORTED_DATA.text.size, EXPORTED_DATA.text.color);');
   }
   html = inject(html, '            initMediaPipe(); ',
     '            setCamState("idle", "点击开启手势");');

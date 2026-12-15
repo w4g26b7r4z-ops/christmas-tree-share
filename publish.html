@@ -18,7 +18,9 @@
       <label for="token">本次发布会话的 GitHub 凭据</label>
       <input type="password" id="token" autocomplete="off" spellcheck="false" required>
       <button>授权并发布</button>
-      <p>使用仅限此仓库且具备 Contents 写权限的细粒度令牌。凭据随此标签页关闭而清除。</p>
+      <p>打开下方的 GitHub 授权页，在仓库访问范围里只选 <strong>christmas-tree-share</strong>。生成后把令牌贴到这里。</p>
+      <a href="https://github.com/settings/personal-access-tokens/new?name=Christmas+Tree+Publisher&amp;target_name=w4g26b7r4z-ops&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">打开 GitHub 授权页</a>
+      <p>授权随此标签页关闭而清除。保留此页即可继续一键分享。</p>
     </form>
     <a id="share" target="_blank" rel="noopener" hidden>打开分享页</a>
   </main>
