@@ -6,16 +6,15 @@ function smooth(x) {
   return x * x * (3 - 2 * x);
 }
 
-export function createLightShow({ doc, group, camera, particles, height, radius, resetPose }) {
+export function createLightShow({ doc, THREE, group, camera, particles, height, radius, resetPose }) {
   const win = doc.defaultView;
-  const surface = doc.getElementById('canvas-container');
   const canvas = doc.createElement('canvas');
   canvas.id = 'stardust';
   doc.body.append(canvas);
   const ctx = canvas.getContext('2d');
   const lines = [...doc.querySelectorAll('.title-line')];
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w, h, focal, unit, fit, start, done, star, sky, watchdog;
+  let w, h, focal, unit, fit, start, done, star, watchdog;
   let idle = true, orbitAngle = 0;
   const random = Math.random;
   const sparks = Array.from({ length: 1700 }, () => ({
@@ -45,6 +44,27 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     return tile;
   }
   const haze = sprite(false), starburst = sprite(true);
+  // A small, camera-facing glint stays on the 3D topper after the ribbon has gone.
+  // Premix against black so additive compositing fades all the way to the night sky.
+  const flare = doc.createElement('canvas');
+  flare.width = flare.height = 128;
+  const paint = flare.getContext('2d');
+  paint.fillStyle = '#000';
+  paint.fillRect(0,0,128,128);
+  paint.drawImage(starburst,0,0);
+  const map = new THREE.CanvasTexture(flare);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const glint = new THREE.Sprite(new THREE.SpriteMaterial({
+    map, blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, depthTest: false, toneMapped: false
+  }));
+  glint.scale.setScalar(5.6);
+  glint.renderOrder = 10;
+  function attachGlint() {
+    star = group.children.find(child => child.geometry?.type === 'OctahedronGeometry');
+    if (star) star.add(glint);
+  }
+  attachGlint();
   function light(x,y,size,alpha = 1, tile = haze) {
     ctx.globalAlpha = clamp(alpha);
     ctx.drawImage(tile, x-size/2,y-size/2,size,size);
@@ -62,10 +82,6 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     unit = Math.min(w,h);
     fit = Math.min(.94, w / h * 1.66);
     group.scale.setScalar(fit);
-    sky = ctx.createRadialGradient(w*.5,h*.54,0,w*.5,h*.54,Math.max(w,h)*.67);
-    sky.addColorStop(0,'#211908');
-    sky.addColorStop(.55,'#090b09');
-    sky.addColorStop(1,'#020303');
   }
   resize();
   win.addEventListener('resize', resize);
@@ -83,7 +99,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     doc.body.classList.add('lighting');
     canvas.hidden = false;
     canvas.style.opacity = 1;
-    surface.style.opacity = 0;
+    group.visible = false;
     lines.forEach(line => line.style.opacity = 0);
   }
   clearStage();
@@ -93,7 +109,6 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     idle = false;
     done = onFinish;
     resetPose();
-    star = group.children.find(child => child.geometry?.type === 'OctahedronGeometry');
     start = performance.now();
     watchdog = setTimeout(finish, 14000);
     if (reduced && firstPlay) finish();
@@ -110,7 +125,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
       star.visible = true;
       star.scale.setScalar(1);
     }
-    surface.style.opacity = '';
+    group.visible = true;
     canvas.hidden = true;
     doc.body.classList.remove('lighting');
     for (const line of lines) {
@@ -124,6 +139,9 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
   }
 
   function reveal(growth, t) {
+    // Snow is a sibling of the rotating tree and is never hidden or restarted.
+    group.visible = growth > 0;
+    if (!group.visible) return;
     for (const p of particles()) {
       const level = p.posTree.y / height + .5;
       const amount = smooth((growth - level + .028 * Math.sin(p.mesh.id)) * 11);
@@ -134,11 +152,9 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
       }
     }
     if (star) {
-      star.visible = t > 9.12;
-      star.scale.setScalar(smooth((t - 9.12) / 1.2));
+      star.visible = t > 8.54;
+      star.scale.setScalar(smooth((t - 8.54) / .92));
     }
-    const settle = smooth((t-8.45)/2);
-    surface.style.opacity = smooth((t-1.25)/1.1) * (.64 + .36*settle);
     for (const [i, line] of lines.entries()) {
       const a = clamp((t - 5.55 - (lines[0].textContent.trim() ? i * 1.48 : 0)) / 1.97);
       const x = a * 122 - 20;
@@ -150,12 +166,8 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
   }
 
   function backdrop(t) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = sky;
-    ctx.fillRect(0,0,w,h);
     ctx.globalCompositeOperation = 'lighter';
-    for (let i=0; i<330; i++) {
+    for (let i=0; i<115; i++) {
       const p = sparks[i];
       const pulse = .55 + .4 * Math.sin(p.phase + t * (1+p.speed));
       const x = p.u*w;
@@ -168,7 +180,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     const collapse = idle ? 0 : smooth(t / 1.17);
     const cx = w*.5, cy = h*.47 + (path(0)[1]-h*.47)*(idle ? 0 : smooth((t-.72)/.7));
     if (idle) orbitAngle = t*.42;
-    const turn = idle ? orbitAngle : orbitAngle+t*2.8+collapse*3;
+    const turn = idle ? orbitAngle : orbitAngle+t*.42+1.65*t*t+collapse*1.85;
     const size = unit*(1-collapse);
     ctx.save();
     ctx.translate(cx,cy);
@@ -186,7 +198,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
         const p = sparks[i+220*j];
         const a = turn*(1+j*.27) + p.phase;
         const d = r + size*p.drift*.026;
-        const pulse = (.6 + .4*Math.sin(a*3))* (1-collapse);
+        const pulse = (.6 + .4*Math.sin(a*3))* (1-collapse)**1.6;
         light(d*Math.cos(a), d*tilt*Math.sin(a), 3+p.size*11, pulse);
       }
       light(r*Math.cos(turn+j*2), r*tilt*Math.sin(turn+j*2), unit*.1, 1-collapse, starburst);
@@ -201,7 +213,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     const f = focal / (camera.position.z - z*fit);
     return [w/2 + x*fit*f, h/2 + (camera.position.y-y*fit)*f];
   }
-  function path(u) {
+  function path(u, fold = 0) {
     // The ribbon narrows as it spirals up. Its tip continues into a heart.
     if (u <= 1) {
       const a = u * tau * 4.35 - Math.PI/2;
@@ -211,16 +223,19 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     const a = Math.PI + (u-1)/.24*tau;
     const x = 16*Math.sin(a)**3;
     const y = 13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
-    return [...project(x*.112, height/2 + (y+17)*.112, 0), 1];
+    return [...project(x*.112*(1-fold), height/2 + (y+17)*.112*(1-fold) + 1.2*fold, 0), 1];
   }
   function ribbon(u,t) {
     const tail = Math.min(u, 1.24);
+    const fold = smooth((t-8.16)/.97);
+    const sweep = (t-7.38)/1.54;
     const step = .0016;
     let last = path(0);
     ctx.lineCap = 'round';
     for (let i=step; i<tail+step; i+=step) {
-      const [x,y,z] = path(Math.min(i,tail));
-      const front = i>1 ? 1 : .13 + .87*smooth((z+.18)*2.8);
+      const [x,y,z] = path(Math.min(i,tail), fold);
+      const front = i>1 ? 1-fold : (.13 + .87*smooth((z+.18)*2.8))*smooth((i-sweep+.16)/.28);
+      if (!front) { last = [x,y]; continue; }
       const wake = Math.exp(-Math.max(0,tail-i)*10);
       ctx.globalAlpha = front * (.56+.44*wake);
       ctx.beginPath();
@@ -232,6 +247,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
       light(x,y,unit*(.024+.018*wake),front*(.24+.38*wake));
       last = [x,y];
     }
+    if (t >= 8.12) return;
     const [x,y] = path(tail);
     const power = 1-smooth((t-7.46)/.66);
     light(x,y,unit*.32,power);
@@ -245,12 +261,29 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
         4+p.size*15, power*(1-age));
     }
   }
+  function crown(t) {
+    // The heart contracts to a bright point, leaving a short shower of embers.
+    const age = t-8.8;
+    const [x,y] = project(0,height/2+1.2,0);
+    const flash = smooth((age+.44)/.68)*(1-smooth((age-.24)/1.18));
+    light(x,y,unit*.38,flash*.85);
+    light(x,y,unit*.15,flash,starburst);
+    if (age < 0) return;
+    for (let i=0; i<95; i++) {
+      const p = sparks[i];
+      const dt = age - p.speed*.23;
+      if (dt<=0) continue;
+      const d = (1-Math.exp(-3*dt))*(.03+.115*p.u)*unit;
+      light(x+Math.cos(p.phase)*d, y+Math.sin(p.phase)*d*.78+unit*.095*dt*dt,
+        3+13*p.size, smooth(dt*9)*(1-smooth(dt/(.6+p.u))), i%13 ? haze : starburst);
+    }
+  }
   function branches(growth,t) {
     // Tiny flecks of light settle around the real rotating 3D ornaments.
     for (let i=0; i<sparks.length; i++) {
       const p = sparks[i];
       const u = p.u**1.23;
-      const rise = smooth((growth-u)*13);
+      const rise = smooth((growth-u)*13)*(1-smooth((t-7.4-u*1.45)/1.52));
       if (!rise) continue;
       const a = p.phase + t*.31;
       const r = (1-u) * radius * (.82+.27*p.speed + (1-rise)*.65);
@@ -261,25 +294,29 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
         rise*(.2+.8*flicker), bright ? starburst : haze);
     }
   }
-  function draw() {
-    if (!idle && !done) return true;
-    const t = idle ? (reduced ? 0 : performance.now()/1000) : (performance.now()-start)/1000;
+  function draw(mode) {
+    const now = performance.now()/1000;
+    if (!star?.parent) attachGlint();
+    glint.visible = mode === 'TREE';
+    glint.material.opacity = reduced ? .65 : .69+.13*Math.sin(now*2.6);
+    if (!idle && !done) return;
+    const t = idle ? (reduced ? 0 : now) : now-start/1000;
     if (!idle && t >= 10.5) {
       finish();
-      return true;
+      return;
     }
     ctx.clearRect(0,0,w,h);
-    backdrop(t);
+    backdrop(reduced ? 0 : now);
     if (idle || t<1.74) orbit(t);
-    if (idle) return false;
+    if (idle) return;
     const growth = (t-1.4)/4.7;
     reveal(growth,t);
     if (growth > 0) {
       branches(growth,t);
-      ribbon(growth,t);
+      if (t<9.2) ribbon(growth,t);
+      if (t>8.36) crown(t);
     }
-    canvas.style.opacity = 1-smooth((t-8.82)/1.68);
-    return t > 1.25;
+    canvas.style.opacity = 1-smooth((t-9.1)/1.4);
   }
   return { draw, play, finish };
 }

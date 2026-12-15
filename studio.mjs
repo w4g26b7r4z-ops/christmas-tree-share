@@ -1,6 +1,6 @@
 import { readShare, uploadDraft } from './share-data.mjs';
-import { sceneDocument } from './scene.mjs?v=gold1';
-import { createLightShow } from './opening.mjs?v=gold1';
+import { sceneDocument } from './scene.mjs?v=snow2';
+import { createLightShow } from './opening.mjs?v=snow2';
 window.createLightShow = createLightShow;
 
 const elements = Object.fromEntries(['scene', 'open', 'studio', 'close',
@@ -54,6 +54,7 @@ function revealTree(event) {
   elements.unwrap.disabled = true;
   elements.replay.hidden = true;
   elements.intro.hidden = false;
+  if (replay) elements.unwrap.parentElement.style.display = 'none';
   elements.intro.classList.add('playing');
   document.body.classList.add('opening');
   elements.scene.inert = true;

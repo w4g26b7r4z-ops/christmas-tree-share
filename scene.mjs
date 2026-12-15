@@ -26,7 +26,7 @@ export function adaptScene(html, viewer) {
   html = inject(html, 'setupEvents(); animate();', `
     setupEvents();
     window.lightShow = parent.createLightShow({
-      doc: document, camera, group: mainGroup, particles: () => particleSystem,
+      doc: document, THREE, camera, group: mainGroup, particles: () => particleSystem,
       height: CONFIG.particles.treeHeight, radius: CONFIG.particles.treeRadius,
       resetPose() {
         STATE.rotation.x = 0;
@@ -34,11 +34,11 @@ export function adaptScene(html, viewer) {
       }
     });
     animate();`);
+  // Seed the entire vertical fall range, then keep the same snow mesh alive during the show.
+  html = inject(html, ', Math.random()*CONFIG.snow.range,', ', 40 - Math.random()*65,');
   html = inject(html, '            composer.render();', `
-    if (window.lightShow.draw()) {
-      if (snowInstancedMesh && document.body.classList.contains('lighting')) snowInstancedMesh.visible = false;
-      composer.render();
-    }`);
+    window.lightShow.draw(STATE.mode);
+    composer.render();`);
   html = inject(html, 'const EXPORTED_DATA = null;',
     'const EXPORTED_DATA = ' + (viewer ? 'parent.getTreeSnapshot()' : 'null') + ';');
   if (viewer) {
@@ -194,6 +194,16 @@ export function adaptScene(html, viewer) {
       }
       body.lighting > :not(#canvas-container, #title-container, #stardust) { visibility: hidden !important; }
       body.lighting .title-line { transition: none; }
+      #canvas-container::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+        background: radial-gradient(ellipse at 50% 54%, #191204, #070907 55%, #020303);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body:not(.lighting) > :is(#ui-layer, #mobile-bar, #gesture-hint, .share-actions) {
+          animation: reveal-controls .85s ease-out both;
+        }
+        @keyframes reveal-controls { from { opacity: 0; } to { opacity: 1; } }
+      }
       #stardust { position: fixed; inset: 0; pointer-events: none; z-index: 2; mix-blend-mode: screen; }
       #stardust[hidden] { display: none; }
       .share-viewer #left-sidebar, .share-viewer .bottom-left-panel, .share-viewer #top-right-controls,

@@ -41,6 +41,29 @@ input[type=password] { box-sizing: border-box; width: 100%; padding: 9px; margin
   background: radial-gradient(ellipse at center, #211908, #090b09 45%, #020303);
 }
 #intro.ready { background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the page moving while the 3D scene and shared media load. */
+  #intro:not(.playing)::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.4px at 13% 25%, #fffce1bb, transparent),
+      radial-gradient(2px at 64% 18%, #fffefa9a, transparent),
+      radial-gradient(1.7px at 76% 68%, #fffc, transparent),
+      radial-gradient(1.2px at 35% 77%, #fff9, transparent);
+    background-size: 145px 188px, 233px 271px, 180px 205px, 151px 158px;
+    animation: loading-snow 5s linear infinite; transition: opacity .85s ease-out;
+  }
+  #intro.ready::after { opacity: 0; }
+  @keyframes loading-snow {
+    to { background-position: 0 188px, 0 271px, 0 205px, 0 158px; }
+  }
+  #intro.ready:not(.playing) { animation: uncover-sky .85s ease-out; }
+  @keyframes uncover-sky { from { background-color: #090b09; } to { background-color: transparent; } }
+  body:not(.opening) :is(#open, #replay) { animation: show-actions .85s ease-out; }
+  @keyframes show-actions { from { opacity: 0; } to { opacity: 1; } }
+  #intro.playing .intro-card { display: grid; pointer-events: none; animation: dissolve .42s ease-out forwards; }
+  @keyframes dissolve { to { opacity: 0; transform: translateY(6px); } }
+}
 #intro:not(.ready)::before {
   content: '✦'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
   font-size: 40px; color: #fffae4; text-shadow: 0 0 10px #ffd966, 0 0 36px #ffb733;
@@ -71,7 +94,7 @@ html:has(#studio:not([hidden])):not(.is-viewer) #replay { display: none; }
   html:not(.is-viewer) #replay { bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { #intro::before { animation: none !important; } }
-#intro.playing .intro-card { display: none; }
+@media (prefers-reduced-motion: reduce) { #intro.playing .intro-card { display: none; } }
 @media (max-width: 760px), (pointer: coarse) {
   .panel, .launch { bottom: calc(70px + env(safe-area-inset-bottom)); }
   .panel { max-height: calc(100dvh - 96px); overflow: auto; }
