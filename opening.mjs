@@ -28,13 +28,13 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     tile.width = tile.height = 128;
     const c = tile.getContext('2d');
     const glow = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-    for (const [offset, color] of [[0,'#ffffff'],[.035,'#fff3f9'],[.1,'#ffa6cdbb'],
-      [.24,'#ff599a59'],[.55,'#ee42962a'],[1,'#bb317000']]) glow.addColorStop(offset, color);
+    for (const [offset, color] of [[0,'#ffffff'],[.035,'#fffae4'],[.1,'#ffd966c4'],
+      [.24,'#ffb73360'],[.55,'#ee91232a'],[1,'#b56c1800']]) glow.addColorStop(offset, color);
     c.fillStyle = glow;
     c.fillRect(0, 0, 128, 128);
     if (sharp) {
       c.translate(64, 64);
-      c.fillStyle = '#fff7fb';
+      c.fillStyle = '#fffbea';
       for (let i = 0; i < 4; i++) {
         c.beginPath();
         c.moveTo(-5,0); c.quadraticCurveTo(-1,-4,0,-61);
@@ -63,9 +63,9 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
     fit = Math.min(.94, w / h * 1.66);
     group.scale.setScalar(fit);
     sky = ctx.createRadialGradient(w*.5,h*.54,0,w*.5,h*.54,Math.max(w,h)*.67);
-    sky.addColorStop(0,'#2a0f24');
-    sky.addColorStop(.55,'#12091f');
-    sky.addColorStop(1,'#04030b');
+    sky.addColorStop(0,'#211908');
+    sky.addColorStop(.55,'#090b09');
+    sky.addColorStop(1,'#020303');
   }
   resize();
   win.addEventListener('resize', resize);
@@ -111,7 +111,6 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
       star.scale.setScalar(1);
     }
     surface.style.opacity = '';
-    surface.style.filter = '';
     canvas.hidden = true;
     doc.body.classList.remove('lighting');
     for (const line of lines) {
@@ -138,9 +137,8 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
       star.visible = t > 9.12;
       star.scale.setScalar(smooth((t - 9.12) / 1.2));
     }
-    const warmth = smooth((t-8.45)/2);
-    surface.style.opacity = smooth((t-1.25)/1.1) * (.64 + .36*warmth);
-    surface.style.filter = 'hue-rotate(' + (-83*(1-warmth)) + 'deg) saturate(' + (.7+.3*warmth) + ')';
+    const settle = smooth((t-8.45)/2);
+    surface.style.opacity = smooth((t-1.25)/1.1) * (.64 + .36*settle);
     for (const [i, line] of lines.entries()) {
       const a = clamp((t - 5.55 - (lines[0].textContent.trim() ? i * 1.48 : 0)) / 1.97);
       const x = a * 122 - 20;
@@ -181,7 +179,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
       ctx.beginPath();
       ctx.ellipse(0,0,r,r*tilt,0,0,tau);
       ctx.globalAlpha = (1-collapse)*.57;
-      ctx.strokeStyle = '#ffa4c8';
+      ctx.strokeStyle = '#ffd966';
       ctx.lineWidth = .8;
       ctx.stroke();
       for (let i=0; i<220; i++) {
@@ -228,7 +226,7 @@ export function createLightShow({ doc, group, camera, particles, height, radius,
       ctx.beginPath();
       ctx.moveTo(last[0],last[1]);
       ctx.lineTo(x,y);
-      ctx.strokeStyle = '#ff95ce';
+      ctx.strokeStyle = '#ffd966';
       ctx.lineWidth = Math.max(1,unit*.0026);
       ctx.stroke();
       light(x,y,unit*(.024+.018*wake),front*(.24+.38*wake));

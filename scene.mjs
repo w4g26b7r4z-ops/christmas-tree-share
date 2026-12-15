@@ -17,6 +17,7 @@ export async function sceneDocument(viewer) {
 }
 
 export function adaptScene(html, viewer) {
+  html = inject(html, 'rgba(255,200,255,0.7)', 'rgba(255,217,102,0.55)');
   // CSS imports only work before the first style rule in a sheet.
   const fonts = html.match(/@import url\('https:\/\/fonts\.googleapis\.com\/[^']+'\);/)[0];
   html = inject(html.replace(fonts, ''), '<style>', '<style>' + fonts);

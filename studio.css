@@ -38,12 +38,12 @@ input[type=password] { box-sizing: border-box; width: 100%; padding: 9px; margin
 #intro[hidden], .is-viewer #studio, .opening #studio, .opening .launch { display: none; }
 #intro {
   position: fixed; inset: 0; z-index: 2; text-align: center;
-  background: radial-gradient(ellipse at center, #381734, #110b1a 45%, #05030b);
+  background: radial-gradient(ellipse at center, #211908, #090b09 45%, #020303);
 }
 #intro.ready { background: none; }
 #intro:not(.ready)::before {
   content: '✦'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-  font-size: 40px; color: #ffedfa; text-shadow: 0 0 10px #ff89c6, 0 0 36px #ff76b6;
+  font-size: 40px; color: #fffae4; text-shadow: 0 0 10px #ffd966, 0 0 36px #ffb733;
   animation: starlight 1.25s ease alternate infinite;
 }
 @keyframes starlight { to { opacity: .4; } }
@@ -53,17 +53,17 @@ input[type=password] { box-sizing: border-box; width: 100%; padding: 9px; margin
 }
 #unwrap {
   padding: 12px 26px 12px 30px; border-radius: 30px; letter-spacing: .26em;
-  background: linear-gradient(130deg,#ffacd221,#f889b909); border-color: #ffc4e18c;
-  font: 16px/1.45 "Songti SC", SimSun, serif; color: #ffe7f6;
-  box-shadow: inset 0 0 18px #ff98c216, 0 0 34px #ff609d21;
-  text-shadow: 0 0 10px #fe9abb;
+  background: linear-gradient(130deg,#ffd96621,#e9ac3809); border-color: #ffd9669e;
+  font: 16px/1.45 "Songti SC", SimSun, serif; color: #fff2c9;
+  box-shadow: inset 0 0 18px #ffdc8216, 0 0 34px #ffba3421;
+  text-shadow: 0 0 10px #ffbc51;
 }
-#unwrap:enabled:hover { background-color: #9f496c47; border-color: #ffdcec; }
+#unwrap:enabled:hover { background-color: #a06f2147; border-color: #fff1bf; }
 #unwrap:focus-visible { outline: 2px solid #fff6e4; outline-offset: 4px; }
-#intro-status { max-width: 32ch; color: #efcddd; font-size: .85rem; margin: 0; }
+#intro-status { max-width: 32ch; color: #eed7a2; font-size: .85rem; margin: 0; }
 #skip, #replay {
   position: fixed; top: max(8px,env(safe-area-inset-top)); right: max(8px,env(safe-area-inset-right));
-  font-size: 12px; letter-spacing: .08em; color: #fee0edc9; background: #12071840; border: none;
+  font-size: 12px; letter-spacing: .08em; color: #ffefc7cf; background: #120f0740; border: none;
 }
 html:not(.is-viewer) #replay { top: auto; bottom: max(25px,env(safe-area-inset-bottom)); right: 126px; color: var(--ink); }
 html:has(#studio:not([hidden])):not(.is-viewer) #replay { display: none; }
