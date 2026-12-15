@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>发布圣诞树</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./publish.mjs"></script>
+</head>
+<body class="publisher">
+  <main class="panel">
+    <h1>发布圣诞树</h1>
+    <p id="status" role="status">正在等待编辑器准备上传内容…</p>
+    <form id="authorize">
+      <label for="token">本次发布会话的 GitHub 凭据</label>
+      <input type="password" id="token" autocomplete="off" spellcheck="false" required>
+      <button>授权并发布</button>
+      <p>使用仅限此仓库且具备 Contents 写权限的细粒度令牌。凭据随此标签页关闭而清除。</p>
+    </form>
+    <a id="share" target="_blank" rel="noopener" hidden>打开分享页</a>
+  </main>
+</body>
+</html>
