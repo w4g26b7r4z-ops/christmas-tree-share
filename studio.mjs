@@ -1,9 +1,11 @@
 import { readShare, uploadDraft } from './share-data.mjs';
-import { sceneDocument } from './scene.mjs';
+import { sceneDocument } from './scene.mjs?v=light1';
+import { createLightShow } from './opening.mjs?v=light1';
+window.createLightShow = createLightShow;
 
 const elements = Object.fromEntries(['scene', 'open', 'studio', 'close',
   'status', 'publish', 'access', 'result', 'copy', 'intro', 'unwrap',
-  'intro-status'].map(id => [id, document.getElementById(id)]));
+  'intro-status', 'skip', 'replay'].map(id => [id, document.getElementById(id)]));
 const parts = new URLSearchParams(location.search);
 const viewer = document.documentElement.classList.contains('is-viewer');
 const channel = viewer ? null : new BroadcastChannel('ChristmasTreePublish');
@@ -31,7 +33,8 @@ window.treeReady = () => {
   ready = true;
   clearTimeout(timer);
   elements['intro-status'].hidden = true;
-  elements.unwrap.textContent = '打开圣诞礼物';
+  elements.intro.classList.add('ready');
+  elements.replay.onclick = revealTree;
   elements.unwrap.onclick = revealTree;
   elements.unwrap.disabled = false;
   if (viewer) {
@@ -44,28 +47,31 @@ window.treeReady = () => {
   elements.publish.disabled = false;
 };
 
-function revealTree() {
+function revealTree(event) {
+  const frame = elements.scene.contentWindow;
+  const replay = event.currentTarget === elements.replay;
+  if (viewer && !replay) frame.toggleMusicPlay();
   elements.unwrap.disabled = true;
-  if (viewer) elements.scene.contentWindow.toggleMusicPlay();
-  const intro = elements.intro;
-  const fallback = setTimeout(finishReveal, 1650);
-  function finishReveal() {
-    clearTimeout(fallback);
-    intro.removeEventListener('animationend', onRevealEnd);
-    intro.removeEventListener('animationcancel', onRevealEnd);
-    intro.hidden = true;
+  elements.replay.hidden = true;
+  elements.intro.hidden = false;
+  elements.intro.classList.add('playing');
+  document.body.classList.add('opening');
+  elements.scene.inert = true;
+  elements.scene.setAttribute('aria-hidden', 'true');
+  elements.skip.hidden = false;
+  elements.skip.focus({ preventScroll: true });
+  elements.skip.onclick = () => frame.lightShow.finish();
+  frame.setMode('TREE');
+  frame.lightShow.play(() => {
+    elements.intro.hidden = true;
+    elements.skip.hidden = true;
+    elements.replay.hidden = false;
+    if (!viewer) togglePanel(false);
     document.body.classList.remove('opening');
     elements.scene.inert = false;
     elements.scene.removeAttribute('aria-hidden');
     elements.scene.focus();
-  }
-
-  const onRevealEnd = event => {
-    if (event.target === intro && event.animationName === 'intro-out') finishReveal();
-  };
-  intro.addEventListener('animationend', onRevealEnd);
-  intro.addEventListener('animationcancel', onRevealEnd);
-  intro.classList.add('unwrapping');
+  });
 }
 
 function togglePanel(visible) {

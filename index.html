@@ -12,26 +12,19 @@
       document.documentElement.classList.add('is-viewer');
     }
   </script>
-  <link rel="stylesheet" href="./studio.css?v=2">
-  <script type="module" src="./studio.mjs?v=3"></script>
+  <link rel="stylesheet" href="./studio.css?v=light1">
+  <script type="module" src="./studio.mjs?v=light1"></script>
 </head>
 <body class="opening">
   <iframe title="Grand Luxury Christmas Tree" id="scene" inert aria-hidden="true" allow="camera 'self'; autoplay 'self'; fullscreen 'self'"></iframe>
-  <main id="intro" aria-labelledby="intro-title">
+  <main id="intro" aria-label="圣诞开场">
     <div class="intro-card">
-      <h1 id="intro-title">Merry Christmas</h1>
-      <div class="gift" aria-hidden="true">
-        <div class="gift-light"></div>
-        <div class="gift-box"></div>
-        <div class="gift-top">
-          <div class="gift-bow"></div>
-          <div class="gift-lid"></div>
-        </div>
-      </div>
-      <button id="unwrap" type="button" disabled>打开圣诞礼物</button>
-      <p id="intro-status" role="status">正在准备礼物…</p>
+      <button id="unwrap" type="button" disabled>点亮圣诞树</button>
+      <p id="intro-status" role="status">正在收集星光…</p>
     </div>
+    <button id="skip" type="button" hidden>跳过开场</button>
   </main>
+  <button id="replay" type="button" hidden>↻ 重播开场</button>
   <button id="open" class="launch" hidden>分享设置</button>
   <section id="studio" class="panel" aria-labelledby="heading">
     <button id="close" type="button" class="dismiss" aria-label="收起面板" hidden>×</button>

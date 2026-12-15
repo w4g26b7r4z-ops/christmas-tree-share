@@ -17,6 +17,27 @@ export async function sceneDocument(viewer) {
 }
 
 export function adaptScene(html, viewer) {
+  // CSS imports only work before the first style rule in a sheet.
+  const fonts = html.match(/@import url\('https:\/\/fonts\.googleapis\.com\/[^']+'\);/)[0];
+  html = inject(html.replace(fonts, ''), '<style>', '<style>' + fonts);
+  html = inject(html, 'applyTextConfig("style1","Merry","Christmas",100,"#fceea7");',
+    'document.getElementById("font-select").value="style3";applyTextConfig("style3","Merry","Christmas",100,"#fceea7");');
+  html = inject(html, 'setupEvents(); animate();', `
+    setupEvents();
+    window.lightShow = parent.createLightShow({
+      doc: document, camera, group: mainGroup, particles: () => particleSystem,
+      height: CONFIG.particles.treeHeight, radius: CONFIG.particles.treeRadius,
+      resetPose() {
+        STATE.rotation.x = 0;
+        camera.position.z = CONFIG.camera.z;
+      }
+    });
+    animate();`);
+  html = inject(html, '            composer.render();', `
+    if (window.lightShow.draw()) {
+      if (snowInstancedMesh && document.body.classList.contains('lighting')) snowInstancedMesh.visible = false;
+      composer.render();
+    }`);
   html = inject(html, 'const EXPORTED_DATA = null;',
     'const EXPORTED_DATA = ' + (viewer ? 'parent.getTreeSnapshot()' : 'null') + ';');
   if (viewer) {
@@ -99,6 +120,7 @@ export function adaptScene(html, viewer) {
       STATE.focusTarget = target.mesh;
     };
     window.enableShareCamera = async () => {
+      document.body.classList.add('camera-on');
       if (cameraRequested) {
         await startCamera();
         return;
@@ -155,7 +177,24 @@ export function adaptScene(html, viewer) {
     <meta name="referrer" content="no-referrer">
     <style>
       #title-container { max-width: 92vw; text-align: center; }
-      .title-line { overflow-wrap: anywhere; }
+      .title-line { overflow-wrap: anywhere; white-space: normal; }
+      #title-container[style*="Great Vibes"] .title-line {
+        font-family: 'Great Vibes', 'Snell Roundhand', 'Segoe Script', 'Kaiti SC', KaiTi, cursive;
+        font-weight: 400; line-height: 1.25; padding-inline: .18em;
+      }
+      body:not(.camera-on) #webcam-wrapper { visibility: hidden; }
+      @media (max-width: 760px) {
+        #gesture-hint { display: none !important; }
+        #title-container { top: 8% !important; }
+      }
+      #title-container { width: max-content; top: max(4%, env(safe-area-inset-top)); }
+      @media (min-aspect-ratio: 6/5) and (min-width: 800px) {
+        #title-container { left: 79%; top: 46%; transform: translate(-50%, -50%); max-width: 34vw; }
+      }
+      body.lighting > :not(#canvas-container, #title-container, #stardust) { visibility: hidden !important; }
+      body.lighting .title-line { transition: none; }
+      #stardust { position: fixed; inset: 0; pointer-events: none; z-index: 2; mix-blend-mode: screen; }
+      #stardust[hidden] { display: none; }
       .share-viewer #left-sidebar, .share-viewer .bottom-left-panel, .share-viewer #top-right-controls,
       .share-viewer #mobile-bar, .share-viewer #gesture-hint { display: none !important; }
       .share-actions { position: fixed; z-index: 49; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%;
